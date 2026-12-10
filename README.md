@@ -43,17 +43,20 @@ The mod binds no keys. Add your own to `~/.config/herdr-app/keys.json`. Recommen
 
 | Command                                          | What it does                                                                                              |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `jumplist.back` / `jumplist.forward`             | Jumps when the focused pane runs a shell, Claude Code or Codex. In any other program, the key goes to it. |
+| `jumplist.back` / `jumplist.forward`             | Jumps, except in editors (Neovim, Vim, Helix, Emacs), where the key goes to the editor.                   |
 | `jumplist.cross-back` / `jumplist.cross-forward` | Always jumps.                                                                                             |
 
 So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the `cross-` chord leaves it.
 
 `ctrl-s` here is a prefix, as in tmux: press it, let go, then press `o` or `i`. Herdr has no fixed prefix, so use whichever key you already use for that, or any key you like.
 
-To change where the plain commands jump, set `jumpIn` in the block's props. It lists program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...) and defaults to `["shell", "claude", "codex"]`:
+To change where the plain commands jump, set one of these in the block's props. Both take program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...).
+
+- `passThrough`: the programs that get the key; everywhere else jumps. Defaults to `["nvim", "vim", "helix", "emacs"]`.
+- `jumpIn`: the only programs where the key jumps; everywhere else gets the key. When set, `passThrough` is ignored.
 
 ```json
-"content": { "mod": "jumplist", "props": { "jumpIn": ["shell", "claude"] } }
+"content": { "mod": "jumplist", "props": { "passThrough": ["nvim", "lazygit"] } }
 ```
 
 ### What the recommended keys take
@@ -73,7 +76,7 @@ To change where the plain commands jump, set `jumpIn` in the block's props. It l
   }
   ```
 
-If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` and `jumplist.forward` to other keys, or leave the program out of `jumpIn` and use the `cross-` chord there.
+If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` and `jumplist.forward` to other keys, or add the program to `passThrough` and use the `cross-` chord there.
 
 ## Limits
 
