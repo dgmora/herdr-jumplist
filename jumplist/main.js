@@ -2,8 +2,7 @@ import { View, div } from "gpui-kit";
 import { checking, focused, keys, nextCommand, panes, run } from "herdr";
 import { create, step, visit } from "./model.js";
 
-// Programs where a bound key jumps. Anywhere else the key goes to the program.
-const JUMP_IN = new Set(["shell", "claude", "codex"]);
+const JUMP_IN = ["shell", "claude", "codex"];
 
 const STORE = "jumplist";
 const DELTA = { back: -1, forward: 1 };
@@ -17,7 +16,8 @@ function load() {
 }
 
 export default class Jumplist extends View {
-  init(_props, cx) {
+  init(props, cx) {
+    this.jumpIn = new Set(props?.jumpIn ?? JUMP_IN);
     this.state = load();
     if (checking()) return;
     cx.spawn(async () => {
@@ -38,7 +38,7 @@ export default class Jumplist extends View {
   forward(command) {
     const id = focused()?.pane;
     const pane = panes().find((p) => p.pane === id);
-    if (!pane?.terminal || JUMP_IN.has(pane.program?.key)) return false;
+    if (!pane?.terminal || this.jumpIn.has(pane.program?.key)) return false;
     const chord = keys().find((k) => k.action === `jumplist.${command}`)?.keys;
     if (chord)
       run("terminal.send_key", { terminal: pane.terminal, keys: chord });

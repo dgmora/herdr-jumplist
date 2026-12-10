@@ -50,7 +50,11 @@ So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the
 
 `ctrl-s` here is a prefix, as in tmux: press it, let go, then press `o` or `i`. Herdr has no fixed prefix, so use whichever key you already use for that, or any key you like.
 
-To change where the plain commands jump, edit `JUMP_IN` at the top of `jumplist/main.js`. It lists program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...).
+To change where the plain commands jump, set `jumpIn` in the block's props. It lists program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...) and defaults to `["shell", "claude", "codex"]`:
+
+```json
+"content": { "mod": "jumplist", "props": { "jumpIn": ["shell", "claude"] } }
+```
 
 ### What the recommended keys take
 
@@ -69,7 +73,7 @@ To change where the plain commands jump, edit `JUMP_IN` at the top of `jumplist/
   }
   ```
 
-If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` and `jumplist.forward` to other keys, or remove the program from `JUMP_IN` and use the `cross-` chord there.
+If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` and `jumplist.forward` to other keys, or leave the program out of `jumpIn` and use the `cross-` chord there.
 
 ## Limits
 
