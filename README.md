@@ -59,6 +59,8 @@ To change where the plain commands jump, set one of these in the block's props. 
 "content": { "mod": "jumplist", "props": { "jumpExcept": ["nvim", "lazygit"] } }
 ```
 
+While an agent waits for you (blocked, or finished while you weren't looking), `forward` and `cross-forward` go to that agent's pane instead of the next entry, from any program. Blocked agents come first, then the most recent. The jump is added to the list, so `back` returns. To turn this off, set `"forwardToAlert": false` in the props.
+
 ### What the recommended keys take
 
 - `ctrl-i`: terminals send it as Tab, so programs only lose it if they tell the two apart. The Tab key itself still works.

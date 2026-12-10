@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DWELL_MS, MAX, create, step, visit } from "./model.js";
+import { DWELL_MS, MAX, alert, create, step, visit } from "./model.js";
+
+test("alert prefers a blocked agent, then the latest done one, never the focused one", () => {
+  const agent = (pane, status, seq, focused = false) => ({ pane, status, seq, focused });
+  assert.equal(alert([agent("a", "idle", 9), agent("b", "working", 8)]), null);
+  assert.equal(alert([agent("a", "done", 1), agent("b", "done", 5)]), "b");
+  assert.equal(alert([agent("a", "done", 9), agent("b", "blocked", 1)]), "b");
+  assert.equal(alert([agent("a", "blocked", 9, true), agent("b", "done", 1)]), "b");
+});
 
 const LONG = DWELL_MS * 2;
 
