@@ -1,0 +1,87 @@
+# Jumplist for Herdr.app
+
+A [Herdr.app](https://herdr.dev) mod that goes back and forward through the panes you focused, like `ctrl-o` and `ctrl-i` in Vim. It works across tabs and spaces.
+
+- A pane counts as visited once focus stays on it for half a second, so walking past panes leaves no trail.
+- Closed panes are skipped.
+- Jumping back and then focusing a new pane drops the forward entries, as a browser does.
+- The list holds the last 100 panes and survives restarts.
+
+## Install
+
+```sh
+git clone https://github.com/dgmora/herdr-jumplist
+cp -R herdr-jumplist/jumplist ~/.config/herdr-app/mods/
+herdr-app check ~/.config/herdr-app/mods/jumplist
+```
+
+The mod draws nothing. The first time Herdr sees it, it docks one invisible copy at the bottom of the layout that is showing. That copy records focus and receives the key commands. In another layout, or to place it yourself, add the block anywhere in the tree:
+
+```json
+{
+  "id": "jumplist",
+  "type": "block",
+  "size": { "px": 0 },
+  "content": { "mod": "jumplist" }
+}
+```
+
+## Keys
+
+The mod binds no keys. Add your own to `~/.config/herdr-app/keys.json`. Recommended:
+
+```json
+{
+  "global": {
+    "ctrl-o": "jumplist.back",
+    "ctrl-i": "jumplist.forward",
+    "ctrl-s o": "jumplist.cross-back",
+    "ctrl-s i": "jumplist.cross-forward"
+  }
+}
+```
+
+| Command                                          | What it does                                                                                              |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `jumplist.back` / `jumplist.forward`             | Jumps when the focused pane runs a shell, Claude Code or Codex. In any other program, the key goes to it. |
+| `jumplist.cross-back` / `jumplist.cross-forward` | Always jumps.                                                                                             |
+
+So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the `cross-` chord leaves it.
+
+To change where the plain commands jump, edit `JUMP_IN` at the top of `jumplist/main.js`. It lists program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...).
+
+### What the recommended keys take
+
+- `ctrl-i`: terminals send it as Tab, so programs only lose it if they tell the two apart. The Tab key itself still works.
+- `ctrl-o` in a shell: bash's `operate-and-get-next`.
+- `ctrl-o` in Claude Code: the transcript toggle. Give it a second binding in `~/.claude/keybindings.json`:
+
+  ```json
+  {
+    "bindings": [
+      {
+        "context": "Global",
+        "bindings": { "ctrl+x o": "app:toggleTranscript" }
+      }
+    ]
+  }
+  ```
+
+If you would rather keep a program's own `ctrl-o`, remove it from `JUMP_IN` and use the `cross-` chord there.
+
+## Limits
+
+- The Herdr board and other layout panels are not panes, so they are not recorded.
+- Forwarding a key needs `terminal.send_key` (Herdr.app 0.1.19 or later).
+
+## Development
+
+```sh
+node --test jumplist/*.test.mjs
+```
+
+`jumplist/model.js` holds the list logic and has no Herdr imports. `jumplist/main.js` records focus, stores the list and runs the commands.
+
+## License
+
+MIT
