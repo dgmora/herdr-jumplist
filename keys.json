@@ -1,0 +1,8 @@
+{
+  "global": {
+    "ctrl-o": "jumplist.back",
+    "ctrl-i": "jumplist.forward",
+    "ctrl-s o": "jumplist.cross-back",
+    "ctrl-s i": "jumplist.cross-forward"
+  }
+}

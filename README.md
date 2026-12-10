@@ -11,7 +11,7 @@ A [Herdr.app](https://herdr.dev) mod that goes back and forward through the pane
 
 ```sh
 git clone https://github.com/dgmora/herdr-jumplist
-cp -R herdr-jumplist/jumplist ~/.config/herdr-app/mods/
+cp -R herdr-jumplist/mods/jumplist ~/.config/herdr-app/mods/
 herdr-app check ~/.config/herdr-app/mods/jumplist
 ```
 
@@ -28,7 +28,7 @@ The mod draws nothing. The first time Herdr sees it, it docks one invisible copy
 
 ## Keys
 
-The mod binds no keys. Add your own to `~/.config/herdr-app/keys.json`. Recommended:
+The mod binds no keys. Merge the repo's `keys.json` into `~/.config/herdr-app/keys.json`, or add your own. Recommended:
 
 ```json
 {
@@ -95,10 +95,10 @@ If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` a
 ## Development
 
 ```sh
-node --test jumplist/*.test.mjs
+node --test mods/jumplist/*.test.mjs
 ```
 
-`jumplist/model.js` holds the list logic and has no Herdr imports. `jumplist/main.js` records focus, stores the list and runs the commands.
+`mods/jumplist/model.js` holds the list logic and has no Herdr imports. `mods/jumplist/main.js` records focus, stores the list and runs the commands.
 
 ## License
 
