@@ -1,14 +1,32 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DWELL_MS, MAX, create, step, visit } from "./model.js";
+import { DWELL_MS, MAX, create, stacksIn, step as stepEntry, visit as visitPlace } from "./model.js";
 
 const LONG = DWELL_MS * 2;
+
+const visit = (state, pane, now) => visitPlace(state, { pane }, now);
+const step = (state, delta, alive) => stepEntry(state, delta, alive)?.pane ?? null;
 
 function visited(...panes) {
   const state = create();
   panes.forEach((pane, i) => visit(state, pane, i * LONG));
   return state;
 }
+
+test("the same pane under another stack child is a separate place", () => {
+  const state = create();
+  visitPlace(state, { pane: "a", stacks: { hub: "terms" } }, 0);
+  visitPlace(state, { pane: "a", stacks: { hub: "board" } }, LONG);
+  assert.deepEqual(stepEntry(state, -1, new Set(["a"])), { pane: "a", stacks: { hub: "terms" }, at: 0 });
+  assert.equal(stepEntry(state, 1, new Set(["a"])).stacks.hub, "board");
+});
+
+test("reads every stack's active child from a layout tree", () => {
+  const tree = { root: { type: "row", children: [
+    { id: "hub", type: "stack", active: "board", children: [{ id: "side", type: "stack", active: "files" }] },
+  ] } };
+  assert.deepEqual(stacksIn(tree), { hub: "board", side: "files" });
+});
 
 const panesOf = (state) => state.list.map((entry) => entry.pane);
 const all = (state) => new Set(panesOf(state));

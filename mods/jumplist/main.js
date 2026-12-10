@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
-import { checking, closeOverlay, focused, keys, nextCommand, panes, props, run, setShared, shared } from "herdr";
-import { create, step, visit } from "./model.js";
+import { checking, closeOverlay, focused, keys, layout, nextCommand, panes, props, run, setShared, shared } from "herdr";
+import { create, stacksIn, step, visit } from "./model.js";
 
 const JUMP_EXCEPT = ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s", "claude"];
 
@@ -69,11 +69,18 @@ export default class Jumplist extends View {
     const target = step(this.state, DELTA[direction], alive);
     if (!target) return;
     this.save();
-    run("pane.focus", { pane: target });
+    const now = stacksIn(layout());
+    for (const [stack, child] of Object.entries(target.stacks ?? {}))
+      if (now[stack] && now[stack] !== child) run("layout.select", { stack, child });
+    run("pane.focus", { pane: target.pane });
   }
 
   record() {
-    if (visit(this.state, focused()?.pane, Date.now())) this.save();
+    if (visit(this.state, this.here(), Date.now())) this.save();
+  }
+
+  here() {
+    return { pane: focused()?.pane, stacks: stacksIn(layout()) };
   }
 
   save() {
