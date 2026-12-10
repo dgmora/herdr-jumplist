@@ -2,7 +2,7 @@ import { View, div } from "gpui-kit";
 import { checking, focused, keys, nextCommand, panes, run } from "herdr";
 import { create, step, visit } from "./model.js";
 
-const PASS_THROUGH = ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s"];
+const JUMP_EXCEPT = ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s"];
 
 const STORE = "jumplist";
 const DELTA = { back: -1, forward: 1 };
@@ -17,11 +17,11 @@ function load() {
 
 export default class Jumplist extends View {
   init(props, cx) {
-    const jumpIn = props?.jumpIn && new Set(props.jumpIn);
-    const passThrough = new Set(props?.passThrough ?? PASS_THROUGH);
-    this.passes = jumpIn
-      ? (key) => !jumpIn.has(key)
-      : (key) => passThrough.has(key);
+    const jumpOnly = props?.jumpOnly && new Set(props.jumpOnly);
+    const jumpExcept = new Set(props?.jumpExcept ?? JUMP_EXCEPT);
+    this.passes = jumpOnly
+      ? (key) => !jumpOnly.has(key)
+      : (key) => jumpExcept.has(key);
     this.state = load();
     if (checking()) return;
     cx.spawn(async () => {

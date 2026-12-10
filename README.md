@@ -52,11 +52,11 @@ So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the
 
 To change where the plain commands jump, set one of these in the block's props. Both take program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...).
 
-- `passThrough`: the programs that get the key; everywhere else jumps. Defaults to `["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s"]`.
-- `jumpIn`: the only programs where the key jumps; everywhere else gets the key. When set, `passThrough` is ignored.
+- `jumpExcept`: jumps everywhere except these programs, which get the key. Defaults to `["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s"]`.
+- `jumpOnly`: jumps only in these programs; everywhere else gets the key. When set, `jumpExcept` is ignored.
 
 ```json
-"content": { "mod": "jumplist", "props": { "passThrough": ["nvim", "lazygit"] } }
+"content": { "mod": "jumplist", "props": { "jumpExcept": ["nvim", "lazygit"] } }
 ```
 
 ### What the recommended keys take
@@ -76,7 +76,7 @@ To change where the plain commands jump, set one of these in the block's props. 
   }
   ```
 
-If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` and `jumplist.forward` to other keys, or add the program to `passThrough` and use the `cross-` chord there.
+If you would rather keep a program's own `ctrl-o`, either bind `jumplist.back` and `jumplist.forward` to other keys, or add the program to `jumpExcept` and use the `cross-` chord there.
 
 ## Limits
 
