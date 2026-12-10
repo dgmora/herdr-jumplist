@@ -43,7 +43,7 @@ The mod binds no keys. Add your own to `~/.config/herdr-app/keys.json`. Recommen
 
 | Command                                          | What it does                                                                                              |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `jumplist.back` / `jumplist.forward`             | Jumps, except in editors and TUIs that use these keys (Neovim, Vim, Helix, Emacs, nano, lazygit, Midnight Commander, k9s), where the key goes to the program.|
+| `jumplist.back` / `jumplist.forward`             | Jumps, except in editors and TUIs that use these keys (Neovim, Vim, Helix, Emacs, nano, lazygit, Midnight Commander, k9s, Claude Code), where the key goes to the program.|
 | `jumplist.cross-back` / `jumplist.cross-forward` | Always jumps.                                                                                             |
 
 So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the `cross-` chord leaves it.
@@ -52,7 +52,7 @@ So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the
 
 To change where the plain commands jump, set one of these in the block's props. Both take program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...).
 
-- `jumpExcept`: jumps everywhere except these programs, which get the key. Defaults to `["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s"]`.
+- `jumpExcept`: jumps everywhere except these programs, which get the key. Defaults to `["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s", "claude"]`.
 - `jumpOnly`: jumps only in these programs; everywhere else gets the key. When set, `jumpExcept` is ignored.
 
 ```json
@@ -63,7 +63,7 @@ To change where the plain commands jump, set one of these in the block's props. 
 
 - `ctrl-i`: terminals send it as Tab, so programs only lose it if they tell the two apart. The Tab key itself still works.
 - `ctrl-o` in a shell: bash's `operate-and-get-next`.
-- `ctrl-o` in Claude Code: the transcript toggle. Give it a second binding in `~/.claude/keybindings.json`:
+- `ctrl-o` in Claude Code: the transcript toggle. That is why `claude` is in the default `jumpExcept`. To jump from Claude Code too, give the transcript another key in `~/.claude/keybindings.json`:
 
   ```json
   {
@@ -73,6 +73,15 @@ To change where the plain commands jump, set one of these in the block's props. 
         "bindings": { "ctrl+x o": "app:toggleTranscript" }
       }
     ]
+  }
+  ```
+
+  Then set `jumpExcept` to the default list without `claude`:
+
+  ```json
+  "content": {
+    "mod": "jumplist",
+    "props": { "jumpExcept": ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s"] }
   }
   ```
 
