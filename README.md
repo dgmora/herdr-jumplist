@@ -43,7 +43,7 @@ The mod binds no keys. Add your own to `~/.config/herdr-app/keys.json`. Recommen
 
 | Command                                          | What it does                                                                                              |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `jumplist.back` / `jumplist.forward`             | Jumps, except in editors (Neovim, Vim, Helix, Emacs), where the key goes to the editor.                   |
+| `jumplist.back` / `jumplist.forward`             | Jumps, except in editors and TUIs that use these keys (Neovim, Vim, Helix, Emacs, nano, lazygit, Midnight Commander), where the key goes to the program.|
 | `jumplist.cross-back` / `jumplist.cross-forward` | Always jumps.                                                                                             |
 
 So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the `cross-` chord leaves it.
@@ -52,7 +52,7 @@ So in Vim, `ctrl-o` and `ctrl-i` keep moving through Vim's own jumplist, and the
 
 To change where the plain commands jump, set one of these in the block's props. Both take program keys from Herdr's program table (`shell`, `claude`, `nvim`, ...).
 
-- `passThrough`: the programs that get the key; everywhere else jumps. Defaults to `["nvim", "vim", "helix", "emacs"]`.
+- `passThrough`: the programs that get the key; everywhere else jumps. Defaults to `["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc"]`.
 - `jumpIn`: the only programs where the key jumps; everywhere else gets the key. When set, `passThrough` is ignored.
 
 ```json
