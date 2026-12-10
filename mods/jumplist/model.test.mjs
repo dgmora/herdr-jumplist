@@ -66,6 +66,11 @@ test("skips closed panes", () => {
   assert.equal(step(state, -1, new Set(["a", "c"])), "a");
 });
 
+test("skips entries for the focused pane left adjacent by closed panes", () => {
+  const state = visited("x", "a", "b", "a");
+  assert.equal(step(state, -1, new Set(["x", "a"])), "x");
+});
+
 test("keeps the newest entries past the cap", () => {
   const state = create();
   for (let i = 0; i <= MAX; i++) visit(state, `p${i}`, i * LONG);

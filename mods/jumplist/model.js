@@ -23,12 +23,14 @@ export function visit(state, pane, now) {
 }
 
 export function step(state, delta, alive) {
+  const from = state.list[state.index]?.pane;
   for (
     let i = state.index + delta;
     i >= 0 && i < state.list.length;
     i += delta
   ) {
-    if (!alive.has(state.list[i].pane)) continue;
+    const { pane } = state.list[i];
+    if (pane === from || !alive.has(pane)) continue;
     state.index = i;
     return state.list[i].pane;
   }
