@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { checking, focused, keys, nextCommand, panes, run } from "herdr";
+import { checking, focused, keys, nextCommand, panes, props, run } from "herdr";
 import { create, step, visit } from "./model.js";
 
 const JUMP_EXCEPT = ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s", "claude"];
@@ -16,9 +16,10 @@ function load() {
 }
 
 export default class Jumplist extends View {
-  init(props, cx) {
-    const jumpOnly = props?.jumpOnly && new Set(props.jumpOnly);
-    const jumpExcept = new Set(props?.jumpExcept ?? JUMP_EXCEPT);
+  init(_props, cx) {
+    const { jumpOnly: only, jumpExcept: except } = props() ?? {};
+    const jumpOnly = only && new Set(only);
+    const jumpExcept = new Set(except ?? JUMP_EXCEPT);
     this.passes = jumpOnly
       ? (key) => !jumpOnly.has(key)
       : (key) => jumpExcept.has(key);
