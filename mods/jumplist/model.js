@@ -1,16 +1,6 @@
 export const DWELL_MS = 500;
 export const MAX = 100;
 
-const ALERT_RANK = { blocked: 2, done: 1 };
-
-export function alert(agents) {
-  const rank = (agent) => (agent.focused ? 0 : (ALERT_RANK[agent.status] ?? 0));
-  const best = agents
-    .filter(rank)
-    .sort((a, b) => rank(b) - rank(a) || b.seq - a.seq)[0];
-  return best?.pane ?? null;
-}
-
 export function create() {
   return { list: [], index: -1 };
 }

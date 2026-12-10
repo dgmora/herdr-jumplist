@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
-import { agents, checking, focused, keys, nextCommand, panes, props, run } from "herdr";
-import { alert, create, step, visit } from "./model.js";
+import { checking, focused, keys, nextCommand, panes, props, run } from "herdr";
+import { create, step, visit } from "./model.js";
 
 const JUMP_EXCEPT = ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s", "claude"];
 
@@ -17,8 +17,7 @@ function load() {
 
 export default class Jumplist extends View {
   init(_props, cx) {
-    const { jumpOnly: only, jumpExcept: except, forwardToAlert = true } = props() ?? {};
-    this.forwardToAlert = forwardToAlert;
+    const { jumpOnly: only, jumpExcept: except } = props() ?? {};
     const jumpOnly = only && new Set(only);
     const jumpExcept = new Set(except ?? JUMP_EXCEPT);
     this.passes = jumpOnly
@@ -33,7 +32,6 @@ export default class Jumplist extends View {
         const direction = cross ? command.slice(6) : command;
         if (!DELTA[direction]) continue;
         try {
-          if (direction === "forward" && this.jumpToAlert()) continue;
           if (cross || !this.forward(command)) this.jump(direction);
         } catch (e) {
           console.log(`[jumplist] ${command} failed: ${e}`);
@@ -49,14 +47,6 @@ export default class Jumplist extends View {
     const chord = keys().find((k) => k.action === `jumplist.${command}`)?.keys;
     if (chord)
       run("terminal.send_key", { terminal: pane.terminal, keys: chord });
-    return true;
-  }
-
-  jumpToAlert() {
-    const pane = this.forwardToAlert && alert(agents());
-    if (!pane) return false;
-    this.record();
-    run("pane.focus", { pane });
     return true;
   }
 
