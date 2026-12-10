@@ -59,6 +59,20 @@ To change where the plain commands jump, set one of these in the block's props. 
 "content": { "mod": "jumplist", "props": { "jumpExcept": ["nvim", "lazygit"] } }
 ```
 
+### Forward to a notification
+
+While a notification is on screen (such as "Claude Code finished"), `forward` and `cross-forward` do what clicking it does and close it, from any program. The pane you leave stays in the list, so `back` returns. Herdr gives mods no way to see its notifications, so this needs the `jumplist-toast` mod, a copy of Herdr's own `toast` that reports the one showing. Install it and set it at the root of your layout:
+
+```sh
+cp -R herdr-jumplist/mods/jumplist-toast ~/.config/herdr-app/mods/
+```
+
+```json
+{ "toast": "jumplist-toast", ... }
+```
+
+To turn it off, set `"forwardToToast": false` in the jumplist block's props.
+
 ### What the recommended keys take
 
 - `ctrl-i`: terminals send it as Tab, so programs only lose it if they tell the two apart. The Tab key itself still works.

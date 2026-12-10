@@ -1,10 +1,11 @@
 import { View, div } from "gpui-kit";
-import { checking, focused, keys, nextCommand, panes, props, run } from "herdr";
+import { checking, closeOverlay, focused, keys, nextCommand, panes, props, run, setShared, shared } from "herdr";
 import { create, step, visit } from "./model.js";
 
 const JUMP_EXCEPT = ["nvim", "vim", "helix", "emacs", "nano", "lazygit", "mc", "k9s", "claude"];
 
 const STORE = "jumplist";
+const TOAST = "jumplist.toast";
 const DELTA = { back: -1, forward: 1 };
 
 function load() {
@@ -17,7 +18,8 @@ function load() {
 
 export default class Jumplist extends View {
   init(_props, cx) {
-    const { jumpOnly: only, jumpExcept: except } = props() ?? {};
+    const { jumpOnly: only, jumpExcept: except, forwardToToast = true } = props() ?? {};
+    this.forwardToToast = forwardToToast;
     const jumpOnly = only && new Set(only);
     const jumpExcept = new Set(except ?? JUMP_EXCEPT);
     this.passes = jumpOnly
@@ -32,6 +34,7 @@ export default class Jumplist extends View {
         const direction = cross ? command.slice(6) : command;
         if (!DELTA[direction]) continue;
         try {
+          if (direction === "forward" && this.followToast()) continue;
           if (cross || !this.forward(command)) this.jump(direction);
         } catch (e) {
           console.log(`[jumplist] ${command} failed: ${e}`);
@@ -47,6 +50,16 @@ export default class Jumplist extends View {
     const chord = keys().find((k) => k.action === `jumplist.${command}`)?.keys;
     if (chord)
       run("terminal.send_key", { terminal: pane.terminal, keys: chord });
+    return true;
+  }
+
+  followToast() {
+    const toast = this.forwardToToast && shared(TOAST);
+    if (!toast) return false;
+    setShared(TOAST, null);
+    this.record();
+    run(toast.action.name, toast.action.args ?? {});
+    closeOverlay(toast.overlay);
     return true;
   }
 
